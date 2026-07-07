@@ -1,0 +1,14 @@
+.disclaimer {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.error {
+  color: var(--color-hipo);
+  font-weight: 600;
+}
+
+.saved {
+  color: var(--color-normal);
+  font-weight: 600;
+}
