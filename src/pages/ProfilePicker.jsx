@@ -47,7 +47,7 @@ export function ProfilePicker() {
 
   if (pinPrompt) {
     return (
-      <div className={styles.wrapper}>
+      <main className={styles.wrapper}>
         <h1>PIN de {pinPrompt.profile.name}</h1>
         <form onSubmit={handlePinSubmit} className={styles.form}>
           <input
@@ -63,12 +63,12 @@ export function ProfilePicker() {
           <button type="submit" className={styles.submitButton}>Entrar</button>
           <button type="button" className={styles.cancelButton} onClick={() => setPinPrompt(null)}>Cancelar</button>
         </form>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className={styles.wrapper}>
+    <main className={styles.wrapper}>
       <h1>Quem está registrando?</h1>
       <p className={styles.subtitle}>Cada pessoa tem seu próprio perfil, com dados guardados só neste dispositivo.</p>
 
@@ -111,6 +111,6 @@ export function ProfilePicker() {
         </div>
         <button type="submit" className={styles.submitButton}>Criar perfil</button>
       </form>
-    </div>
+    </main>
   )
 }

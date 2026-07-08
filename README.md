@@ -52,6 +52,60 @@ node tests/glicemia.spec.mjs
 ```
 Troque pelo nome de qualquer arquivo dentro de `tests/`. O `tests/pwa-offline.spec.mjs` é exceção: precisa de `npm run build` + `npm run preview` (porta 4173) ao invés do `npm run dev`.
 
+## Skill de acessibilidade
+
+Fica em `.claude/skills/acessibilidade/` (skill do Claude Code deste projeto) e tem três partes:
+
+- **`SKILL.md`** — as instruções que o Claude segue quando a skill é acionada: quando rodar cada verificação, o que fazer com o resultado e como corrigir problemas de contraste.
+- **`scripts/contraste.mjs`** — script que lê as variáveis de cor direto de `src/index.css` (tema claro e escuro) e calcula a razão de contraste WCAG entre os pares texto/fundo usados no app (texto normal, texto secundário, cor de destaque, e as cores de status `hipo`/`normal`/`hiper`). Não precisa do servidor rodando, roda em segundos.
+- **`references/checklist.md`** — checklist manual do que ferramenta automática não pega sozinha: ordem de foco/teclado, labels de formulário, alvos de toque no mobile, `prefers-reduced-motion`, alternativa textual pros gráficos do Recharts, e anúncio de erros do PIN pra leitor de tela. É pra revisar visualmente, não é um script.
+
+Além disso, a skill também usa `tests/acessibilidade.spec.mjs` (fica na pasta `tests/`, junto dos outros testes automatizados) — esse varre as telas principais do app com [axe-core](https://github.com/dequelabs/axe-core) em busca de violações de acessibilidade (contraste, labels, aria, semântica, etc.).
+
+### Como rodar só a skill, pelo Claude
+
+No chat do Claude Code:
+```
+/acessibilidade
+```
+Roda tudo: contraste de todas as cores + axe-core em todas as telas + lembrete do checklist.
+
+### Como rodar para um alvo específico
+
+```
+/acessibilidade <alvo>
+```
+O `<alvo>` é o nome de uma **tela** (roda só o axe-core naquela tela) ou de uma **cor** (roda só o contraste daquela variável). Não existe "rodar por arquivo `.jsx`" — a skill trabalha com telas/rotas e variáveis de cor, então o `<alvo>` sempre aponta pra um desses dois grupos:
+
+| Digite | O que roda | Onde fica o arquivo real |
+|---|---|---|
+| `pin` | tela `/configuracoes/pin` | `src/pages/settings/Pin.jsx` |
+| `privacidade` | tela `/configuracoes/privacidade` | `src/pages/settings/Privacy.jsx` |
+| `lembretes` | tela `/configuracoes/lembretes` | `src/pages/settings/Reminders.jsx` |
+| `faixas` | tela `/configuracoes/faixas` | `src/pages/settings/ReferenceRanges.jsx` |
+| `configuracoes` | tela `/configuracoes` | `src/pages/Settings.jsx` |
+| `graficos` | tela `/graficos` | `src/pages/Charts.jsx` |
+| `historico` | tela `/historico` | `src/pages/History.jsx` |
+| `dashboard` | tela inicial do perfil | `src/pages/Dashboard.jsx` |
+| `glicemia` | tela de novo registro de glicemia | `src/pages/GlucoseForm.jsx` |
+| `insulina` | tela de novo registro de insulina | `src/pages/RecordForm.jsx` |
+| `perfil` | tela de seleção de perfil | `src/pages/ProfilePicker.jsx` |
+| `text`, `bg`, `surface`, `muted`, `accent`, `hipo`, `normal`, `hiper` | contraste da variável `--color-<nome>` | `src/index.css` |
+
+Exemplos:
+```
+/acessibilidade pin        → só a tela de PIN (src/pages/settings/Pin.jsx)
+/acessibilidade hiper       → só o contraste de --color-hiper (src/index.css)
+/acessibilidade graficos    → só a tela de gráficos (src/pages/Charts.jsx)
+```
+
+Se preferir rodar sem passar pelo Claude, os mesmos filtros funcionam direto no terminal:
+```
+node .claude/skills/acessibilidade/scripts/contraste.mjs hiper
+node tests/acessibilidade.spec.mjs pin
+```
+(o segundo comando precisa do `npm run dev` rodando em outro terminal, igual aos demais testes de `tests/`).
+
 ## Tecnologia
 
 React + Vite (JavaScript), Dexie.js (dados locais no navegador), Recharts (gráficos), jsPDF (relatório em PDF), vite-plugin-pwa (offline/instalável), Playwright (testes automatizados).
