@@ -65,6 +65,6 @@
 
 .navLink.active {
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: var(--color-accent-active);
   font-weight: 600;
 }
